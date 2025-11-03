@@ -8,6 +8,7 @@ import {
 	primaryKey,
 	index
 } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
 
 const timestampColumns = {
 	createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -118,3 +119,56 @@ export const productCategory = pgTable(
 	},
 	(table) => [primaryKey({ columns: [table.productId, table.categoryId] })]
 );
+
+// Relations
+
+export const userRelations = relations(user, ({ many }) => ({
+	sessions: many(session),
+	accounts: many(account),
+	products: many(product)
+}));
+
+export const sessionRelations = relations(session, ({ one }) => ({
+	user: one(user, {
+		fields: [session.userId],
+		references: [user.id]
+	})
+}));
+
+export const accountRelations = relations(account, ({ one }) => ({
+	user: one(user, {
+		fields: [account.userId],
+		references: [user.id]
+	})
+}));
+
+export const productRelations = relations(product, ({ one, many }) => ({
+	owner: one(user, {
+		fields: [product.ownerId],
+		references: [user.id]
+	}),
+	images: many(productImage),
+	productCategories: many(productCategory)
+}));
+
+export const productImageRelations = relations(productImage, ({ one }) => ({
+	product: one(product, {
+		fields: [productImage.productId],
+		references: [product.id]
+	})
+}));
+
+export const categoryRelations = relations(category, ({ many }) => ({
+	productCategories: many(productCategory)
+}));
+
+export const productCategoryRelations = relations(productCategory, ({ one }) => ({
+	product: one(product, {
+		fields: [productCategory.productId],
+		references: [product.id]
+	}),
+	category: one(category, {
+		fields: [productCategory.categoryId],
+		references: [category.id]
+	})
+}));
