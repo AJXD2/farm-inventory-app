@@ -1,4 +1,21 @@
-import { pgTable, text, timestamp, boolean } from 'drizzle-orm/pg-core';
+import {
+	pgTable,
+	text,
+	timestamp,
+	boolean,
+	numeric,
+	pgEnum,
+	primaryKey,
+	index
+} from 'drizzle-orm/pg-core';
+
+const timestampColumns = {
+	createdAt: timestamp('created_at').defaultNow().notNull(),
+	updatedAt: timestamp('updated_at')
+		.defaultNow()
+		.$onUpdate(() => new Date())
+		.notNull()
+};
 
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),
@@ -6,21 +23,14 @@ export const user = pgTable('user', {
 	email: text('email').notNull().unique(),
 	emailVerified: boolean('email_verified').default(false).notNull(),
 	image: text('image'),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at')
-		.defaultNow()
-		.$onUpdate(() => new Date())
-		.notNull()
+	...timestampColumns
 });
 
 export const session = pgTable('session', {
 	id: text('id').primaryKey(),
 	expiresAt: timestamp('expires_at').notNull(),
 	token: text('token').notNull().unique(),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at')
-		.$onUpdate(() => new Date())
-		.notNull(),
+	...timestampColumns,
 	ipAddress: text('ip_address'),
 	userAgent: text('user_agent'),
 	userId: text('user_id')
@@ -42,10 +52,7 @@ export const account = pgTable('account', {
 	refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
 	scope: text('scope'),
 	password: text('password'),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at')
-		.$onUpdate(() => new Date())
-		.notNull()
+	...timestampColumns
 });
 
 export const verification = pgTable('verification', {
@@ -53,9 +60,70 @@ export const verification = pgTable('verification', {
 	identifier: text('identifier').notNull(),
 	value: text('value').notNull(),
 	expiresAt: timestamp('expires_at').notNull(),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at')
-		.defaultNow()
-		.$onUpdate(() => new Date())
-		.notNull()
+	...timestampColumns
+});
+
+// App tables
+
+export const unitType = pgEnum('unit_type', ['lb', 'kg', 'each']);
+
+export const product = pgTable(
+	'product',
+	{
+		id: text('id').primaryKey(),
+		slug: text('slug').unique().notNull(),
+		name: text('name').notNull(),
+		description: text('description'),
+		price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+		unit: unitType('unit').default('each').notNull(),
+		weight: numeric('weight', { precision: 10, scale: 2 }),
+		isAvailable: boolean('is_available').default(true).notNull(),
+		ownerId: text('owner_id')
+			.references(() => user.id, { onDelete: 'cascade' })
+			.notNull(),
+		...timestampColumns
+	},
+	(table) => [
+		index('product_owner_idx').on(table.ownerId),
+		index('product_name_idx').on(table.name),
+		index('product_available_idx').on(table.isAvailable)
+	]
+);
+
+export const productImage = pgTable('product_image', {
+	id: text('id').primaryKey(),
+	productId: text('product_id')
+		.references(() => product.id, { onDelete: 'cascade' })
+		.notNull(),
+	url: text('url').notNull(),
+	isPrimary: boolean('is_primary').default(false).notNull(),
+	...timestampColumns
+});
+
+export const category = pgTable('category', {
+	id: text('id').primaryKey(),
+	name: text('name').notNull().unique(),
+	description: text('description')
+});
+
+export const productCategory = pgTable(
+	'product_category',
+	{
+		productId: text('product_id')
+			.references(() => product.id, { onDelete: 'cascade' })
+			.notNull(),
+		categoryId: text('category_id')
+			.references(() => category.id, { onDelete: 'cascade' })
+			.notNull()
+	},
+	(table) => [primaryKey({ columns: [table.productId, table.categoryId] })]
+);
+
+export const inventory = pgTable('inventory', {
+	id: text('id').primaryKey(),
+	productId: text('product_id')
+		.references(() => product.id, { onDelete: 'cascade' })
+		.notNull(),
+	quantityAvailable: numeric('quantity_available', { precision: 10, scale: 2 }).notNull(),
+	lastRestockedAt: timestamp('last_restocked_at').defaultNow().notNull()
 });
