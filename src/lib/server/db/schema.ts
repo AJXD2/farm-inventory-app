@@ -118,12 +118,3 @@ export const productCategory = pgTable(
 	},
 	(table) => [primaryKey({ columns: [table.productId, table.categoryId] })]
 );
-
-export const inventory = pgTable('inventory', {
-	id: text('id').primaryKey(),
-	productId: text('product_id')
-		.references(() => product.id, { onDelete: 'cascade' })
-		.notNull(),
-	quantityAvailable: numeric('quantity_available', { precision: 10, scale: 2 }).notNull(),
-	lastRestockedAt: timestamp('last_restocked_at').defaultNow().notNull()
-});
