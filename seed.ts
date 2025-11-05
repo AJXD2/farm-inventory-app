@@ -3,7 +3,8 @@ import postgres from 'postgres';
 import { category, product, productCategory, productImage } from './src/lib/server/db/schema';
 
 // Set the userId here - this should be an existing user ID from your auth system
-const USER_ID = 'w700m9MmzihGDRgEHXCcKyVOfwq3pG22';
+// Can be set via SEED_USER_ID environment variable
+const USER_ID = process.env.SEED_USER_ID || 'w700m9MmzihGDRgEHXCcKyVOfwq3pG22';
 
 if (!process.env.DATABASE_URL) {
 	throw new Error('DATABASE_URL is not set');
