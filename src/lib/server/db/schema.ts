@@ -6,7 +6,8 @@ import {
 	numeric,
 	pgEnum,
 	primaryKey,
-	index
+	index,
+	uuid
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -71,7 +72,7 @@ export const unitType = pgEnum('unit_type', ['lb', 'kg', 'each']);
 export const product = pgTable(
 	'product',
 	{
-		id: text('id').primaryKey(),
+		id: uuid('id').primaryKey().defaultRandom(),
 		slug: text('slug').unique().notNull(),
 		name: text('name').notNull(),
 		description: text('description'),
@@ -92,8 +93,8 @@ export const product = pgTable(
 );
 
 export const productImage = pgTable('product_image', {
-	id: text('id').primaryKey(),
-	productId: text('product_id')
+	id: uuid('id').primaryKey().defaultRandom(),
+	productId: uuid('product_id')
 		.references(() => product.id, { onDelete: 'cascade' })
 		.notNull(),
 	url: text('url').notNull(),
@@ -102,7 +103,7 @@ export const productImage = pgTable('product_image', {
 });
 
 export const category = pgTable('category', {
-	id: text('id').primaryKey(),
+	id: uuid('id').primaryKey().defaultRandom(),
 	name: text('name').notNull().unique(),
 	description: text('description')
 });
@@ -110,10 +111,10 @@ export const category = pgTable('category', {
 export const productCategory = pgTable(
 	'product_category',
 	{
-		productId: text('product_id')
+		productId: uuid('product_id')
 			.references(() => product.id, { onDelete: 'cascade' })
 			.notNull(),
-		categoryId: text('category_id')
+		categoryId: uuid('category_id')
 			.references(() => category.id, { onDelete: 'cascade' })
 			.notNull()
 	},
