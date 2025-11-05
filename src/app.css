@@ -2,5 +2,86 @@
 @plugin '@tailwindcss/typography';
 
 @plugin 'daisyui' {
-	themes: dim --default;
+	themes: light --default, dark --prefersdark;
 }
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: oklch(98.5% 0.015 85);
+  --color-base-200: oklch(96% 0.02 90);
+  --color-base-300: oklch(92% 0.025 95);
+  --color-base-content: oklch(22% 0.04 265);
+  --color-primary: oklch(52% 0.28 305);
+  --color-primary-content: oklch(98% 0.01 305);
+  --color-secondary: oklch(68% 0.22 155);
+  --color-secondary-content: oklch(20% 0.04 155);
+  --color-accent: oklch(72% 0.24 42);
+  --color-accent-content: oklch(20% 0.04 42);
+  --color-neutral: oklch(58% 0.02 235);
+  --color-neutral-content: oklch(98% 0.01 235);
+  --color-info: oklch(68% 0.22 225);
+  --color-info-content: oklch(98% 0.01 225);
+  --color-success: oklch(64% 0.2 150);
+  --color-success-content: oklch(98% 0.01 150);
+  --color-warning: oklch(78% 0.26 85);
+  --color-warning-content: oklch(20% 0.04 85);
+  --color-error: oklch(58% 0.3 28);
+  --color-error-content: oklch(98% 0.01 28);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: "dark";
+  --color-base-100: oklch(18% 0.025 265);
+  --color-base-200: oklch(24% 0.03 260);
+  --color-base-300: oklch(30% 0.035 255);
+  --color-base-content: oklch(95% 0.015 95);
+  --color-primary: oklch(68% 0.24 310);
+  --color-primary-content: oklch(20% 0.04 310);
+  --color-secondary: oklch(72% 0.22 158);
+  --color-secondary-content: oklch(20% 0.04 158);
+  --color-accent: oklch(76% 0.24 38);
+  --color-accent-content: oklch(20% 0.04 38);
+  --color-neutral: oklch(42% 0.025 250);
+  --color-neutral-content: oklch(95% 0.015 250);
+  --color-info: oklch(72% 0.22 230);
+  --color-info-content: oklch(20% 0.04 230);
+  --color-success: oklch(62% 0.24 148);
+  --color-success-content: oklch(20% 0.04 148);
+  --color-warning: oklch(74% 0.26 82);
+  --color-warning-content: oklch(20% 0.04 82);
+  --color-error: oklch(62% 0.3 26);
+  --color-error-content: oklch(98% 0.01 26);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+
+/* Hide scrollbar but keep functionality */
+* {
+	scrollbar-width: none; /* Firefox */
+	-ms-overflow-style: none; /* IE and Edge */
+}
+
+*::-webkit-scrollbar {
+	display: none; /* Chrome, Safari, Opera */
+} 
