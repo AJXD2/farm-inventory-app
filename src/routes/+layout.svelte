@@ -1,12 +1,17 @@
 <script lang="ts">
+	import type { LayoutProps } from './$types';
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import { ModeWatcher, theme } from 'mode-watcher';
+	import { Toaster } from 'svelte-sonner';
+	import { deepMerge, MetaTags } from 'svelte-meta-tags';
+	import { page } from '$app/state';
 
-	let { children } = $props();
+	let { data, children }: LayoutProps = $props();
+	let metaTags = $derived(deepMerge(data.baseMetaTags, page.data.pageMetaTags));
 </script>
 
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
+<MetaTags {...metaTags} />
 
 {@render children()}
+<ModeWatcher />
+<Toaster theme={theme.current as 'light' | 'dark' | 'system'} />
